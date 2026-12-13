@@ -1,0 +1,70 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isVet() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'vet';
+    }
+
+    // "vet" дүрийг хэрэглэгч өөрөө олгож чадахгүй: Firebase Console-оос гараар тавина.
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isVet());
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.role == 'herder';
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.role == resource.data.role;
+      allow delete: if false;
+    }
+
+    match /animals/{id} {
+      allow read: if signedIn() && (resource.data.ownerId == request.auth.uid || isVet());
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /schedules/{id} {
+      allow read: if signedIn();
+      allow write: if isVet();
+    }
+
+    match /guides/{id} {
+      allow read: if signedIn();
+      allow write: if isVet();
+    }
+
+    match /vetCalls/{id} {
+      allow read: if signedIn() && (resource.data.ownerId == request.auth.uid || isVet());
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow update: if isVet()
+        && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if false;
+    }
+
+    match /treatments/{id} {
+      allow read: if signedIn() && (resource.data.ownerId == request.auth.uid || isVet());
+      allow create: if isVet() && request.resource.data.vetId == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Зураг: нэг документ 1 MB хязгаартай тул 700 KB (716800 байт) хүртэл.
+    match /media/{id} {
+      allow read: if signedIn() && (resource.data.ownerId == request.auth.uid || isVet());
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.data.size() <= 716800;
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+      allow update: if false;
+    }
+  }
+}

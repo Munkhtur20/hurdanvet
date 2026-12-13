@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "86780547731",
+    "project_id": "hurdanvet",
+    "storage_bucket": "hurdanvet.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:86780547731:android:997ffe071527a771393366",
+        "android_client_info": {
+          "package_name": "com.example.hurdanvet"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAStlCgahFE49_KaUVjFF4ivqlr0Itm06s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
